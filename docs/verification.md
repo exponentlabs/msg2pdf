@@ -12,7 +12,7 @@ pnpm test:packaged
 
 `pnpm check` runs strict TypeScript, Biome, unit tests, production bundling and real Electron integration tests. Set `MSG2PDF_TEST_OFFICE` to a supported local LibreOffice executable to include real DOCX conversion; otherwise that optional test skips explicitly.
 
-It also runs `pnpm docs:check`, which checks repository-relative inline Markdown file links in root/docs/GitHub documents without fetching external URLs or checking heading anchors. CI always reports an aggregate **CI** result: documentation-only changes run lint/link checks, and other changes require a successful preflight plus all four native jobs. Missing comparison evidence falls back to native verification. Unit tests cover classification, aggregate status handling and the manual-installer publishing contract. New workflow behavior still needs a hosted run on the changed revision; local checks cannot establish runner-cache or platform results.
+It also runs `pnpm docs:check`, which checks repository-relative inline Markdown file links in root/docs/GitHub documents without fetching external URLs or checking heading anchors. CI always reports an aggregate **CI** result: documentation-only changes run lint/link checks, and other changes require a successful preflight plus all three native jobs (macOS arm64, Windows x64 and Ubuntu x64). Missing comparison evidence falls back to native verification. Unit tests cover classification, aggregate status handling and the manual-installer publishing contract. New workflow behavior still needs a hosted run on the changed revision; local checks cannot establish runner-cache or platform results.
 
 ## CI redesign validation — 9 November 2026
 

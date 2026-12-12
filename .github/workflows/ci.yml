@@ -62,7 +62,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-15-intel, windows-2025, ubuntu-24.04]
+        os: [macos-15, windows-2025, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     env:
@@ -82,8 +82,13 @@ jobs:
       - name: Real Electron tests with display server
         if: runner.os == 'Linux'
         run: xvfb-run -a pnpm test:e2e
+      # Installer targets also leave the unpacked app for the runtime checks below.
       - name: Build portable app
+        if: github.event_name != 'workflow_dispatch' || !inputs.installers
         run: pnpm exec electron-builder --config electron-builder.config.cjs --dir --publish never
+      - name: Build portable app and review installers
+        if: github.event_name == 'workflow_dispatch' && inputs.installers
+        run: pnpm package:built
       - name: Configure the packaged Chromium sandbox on the ephemeral Linux runner
         if: runner.os == 'Linux'
         shell: bash
@@ -96,14 +101,12 @@ jobs:
       - name: Verify bundled app runtime with display server
         if: runner.os == 'Linux'
         run: xvfb-run -a pnpm test:packaged
-      - name: Build requested review installers
-        if: github.event_name == 'workflow_dispatch' && inputs.installers
-        run: pnpm exec electron-builder --config electron-builder.config.cjs --publish never
       - name: Upload requested installers
         if: github.event_name == 'workflow_dispatch' && inputs.installers
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: installers-${{ runner.os }}-${{ runner.arch }}
+          compression-level: 0
           path: |
             release/*.dmg
             release/*.zip

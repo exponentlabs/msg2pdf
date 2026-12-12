@@ -67,6 +67,7 @@ export interface BatchSummary {
   issues: PlanIssue[];
   results: FileResult[];
 }
+export type HistoryEntry = Omit<BatchSummary, 'results' | 'issues'>;
 export type ConversionEvent =
   | { type: 'plan'; plan: ConversionPlan }
   | { type: 'file-start'; id: string }
@@ -125,7 +126,7 @@ export interface DesktopApi {
   revealOutput(): Promise<void>;
   openResult(resultId: string): Promise<void>;
   exportReport(): Promise<boolean>;
-  history(): Promise<BatchSummary[]>;
+  history(): Promise<HistoryEntry[]>;
   clearHistory(): Promise<void>;
   chooseOffice(): Promise<OfficeStatus>;
   detectOffice(): Promise<OfficeStatus>;

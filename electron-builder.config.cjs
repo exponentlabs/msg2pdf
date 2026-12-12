@@ -16,6 +16,8 @@ module.exports = {
   directories: { output: releaseBuild ? 'release/public' : 'release', buildResources: 'build' },
   forceCodeSigning: releaseBuild && process.platform !== 'linux',
   asar: true,
+  // Match install-electron's pinned hashes, even when the runtime ZIP is cached offline.
+  electronDownload: { checksums: require('electron/checksums.json') },
   npmRebuild: false,
   buildDependenciesFromSource: false,
   files: ['out/**/*', 'package.json', '!node_modules/**'],
@@ -44,7 +46,7 @@ module.exports = {
   mac: {
     identity: process.env.CSC_NAME || (process.env.CSC_LINK ? undefined : '-'),
     category: 'public.app-category.productivity',
-    target: ['dmg', 'zip'],
+    target: ['dmg', 'zip'].map((target) => ({ target, arch: ['arm64'] })),
     // A local ad-hoc signature has no Team ID. Hardened library validation is
     // enabled for credentialed release builds, where all binaries share one.
     hardenedRuntime: Boolean(process.env.CSC_NAME || process.env.CSC_LINK),
@@ -94,6 +96,12 @@ module.exports = {
     }
   },
   beforePack: async (context) => {
+    // Explicit CLI architecture flags can override the configured targets.
+    if (
+      context.electronPlatformName === 'darwin' &&
+      context.arch !== require('electron-builder').Arch.arm64
+    )
+      throw new Error('macOS packages require Apple Silicon (arm64).');
     if (context.electronPlatformName === 'win32')
       await access('resources/native/office-sandbox.exe');
   },

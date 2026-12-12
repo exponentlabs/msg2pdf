@@ -3,7 +3,7 @@ import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { isMissing } from '../core/filesystem';
-import type { BatchSummary } from '../shared/contracts';
+import type { BatchSummary, HistoryEntry } from '../shared/contracts';
 
 const pathSchema = z.string().max(32_768);
 const numberSchema = z.number().nonnegative();
@@ -36,6 +36,8 @@ const summarySchema = z.object({
   issues: z.array(z.object({ path: pathSchema, message: z.string() })).max(100),
   results: z.array(resultSchema).max(500),
 });
+// The activity view needs only totals. Keep per-file details on disk.
+const activitySchema = z.array(summarySchema.omit({ results: true, issues: true })).max(20);
 const preferencesSchema = z.object({ officePath: z.string().max(32_768).optional() });
 export class AppStore {
   constructor(private readonly directory: string) {}
@@ -67,7 +69,11 @@ export class AppStore {
   async setOfficePath(officePath: string): Promise<void> {
     await this.write('preferences.json', { officePath });
   }
-  async history(): Promise<BatchSummary[]> {
+  async history(): Promise<HistoryEntry[]> {
+    const result = activitySchema.safeParse(await this.read('history.json'));
+    return result.success ? result.data : [];
+  }
+  private async storedBatches(): Promise<BatchSummary[]> {
     const result = z
       .array(summarySchema)
       .max(20)
@@ -79,7 +85,7 @@ export class AppStore {
     }));
   }
   async record(summary: BatchSummary): Promise<void> {
-    const history = await this.history();
+    const history = await this.storedBatches();
     await this.write(
       'history.json',
       [

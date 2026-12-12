@@ -1,3 +1,4 @@
+import './check-host.mjs';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
@@ -19,11 +20,13 @@ function pnpm(script) {
 }
 
 await rm(output, { recursive: true, force: true });
-pnpm('package');
+// The release workflow has already built and exercised this checkout with Playwright.
+if (process.argv[2] !== '--from-build') pnpm('build');
+pnpm('package:built');
 pnpm('test:packaged');
 
 if (process.platform === 'darwin') {
-  const app = join(output, process.arch === 'arm64' ? 'mac-arm64' : 'mac', 'msg2pdf.app');
+  const app = join(output, 'mac-arm64', 'msg2pdf.app');
   run('codesign', ['--verify', '--deep', '--strict', app]);
   run('xcrun', ['stapler', 'validate', app]);
   run('spctl', ['--assess', '--type', 'execute', '--verbose', app]);

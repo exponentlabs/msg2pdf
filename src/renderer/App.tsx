@@ -86,7 +86,7 @@ export function App() {
             </span>
           </div>
           <div className="sidebar-version">
-            DESKTOP EDITION<span>v{w.info?.version ?? '1.0.0'}</span>
+            DESKTOP EDITION<span>v{w.info?.version ?? '…'}</span>
           </div>
         </div>
       </aside>

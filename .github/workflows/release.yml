@@ -46,16 +46,15 @@ jobs:
       - name: Verify the manual build, current attempt and exact tag
         run: node scripts/ci-policy.cjs verify-release
       - name: Download verified installers
-        run: gh run download "$BUILD_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern 'installers-*' --dir artifacts
-      - name: Collect all platforms and generate checksums
+        run: gh run download "$BUILD_RUN_ID" --repo "$GITHUB_REPOSITORY" --name installers-Windows-X64 --name installers-macOS-ARM64 --dir artifacts
+      - name: Collect Windows and Apple Silicon installers and generate checksums
         shell: bash
         run: |
           set -euo pipefail
           mkdir release-assets
           cp artifacts/installers-Windows-X64/*.exe release-assets/
-          cp artifacts/installers-macOS-ARM64/*.dmg artifacts/installers-macOS-ARM64/*.zip release-assets/
-          cp artifacts/installers-macOS-X64/*.dmg artifacts/installers-macOS-X64/*.zip release-assets/
-          test "$(find release-assets -type f | wc -l)" -eq 5
+          cp artifacts/installers-macOS-ARM64/*-arm64.dmg artifacts/installers-macOS-ARM64/*-arm64.zip release-assets/
+          test "$(find release-assets -type f | wc -l)" -eq 3
           cd release-assets
           sha256sum *.dmg *.zip *.exe > SHA256SUMS.txt
       - name: Attach installers and checksums

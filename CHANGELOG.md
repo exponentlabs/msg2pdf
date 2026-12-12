@@ -1,6 +1,13 @@
 # Changelog
 
-## 1.0.0 (unreleased)
+## 0.2.0-alpha
+
+- Reduced repeated work during large conversions and when opening recent activity.
+- Reused tested build outputs for packaging and shared cached Electron downloads.
+- Dropped Intel Mac support. The macOS DMG and ZIP require Apple Silicon.
+- Aligned the app, CLI and installer versions with the release tag. The first alpha used 1.0.0 internally.
+
+## 0.1-alpha
 
 Initial experimental release.
 

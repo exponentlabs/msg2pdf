@@ -7,6 +7,7 @@ export default defineConfig({
   build: {
     outDir: resolve('out/renderer'),
     emptyOutDir: false,
+    reportCompressedSize: false,
     sourcemap: false,
     rolldownOptions: {
       onLog(level, log, handler) {

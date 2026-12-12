@@ -156,6 +156,8 @@ export async function createPlan(
 }
 export function outputAllocators(plan: ConversionPlan): Map<string, NameAllocator> {
   const allocators = new Map<string, NameAllocator>();
+  // Only attachment extraction introduces new names after planning.
+  if (!plan.options.extractAttachments) return allocators;
   for (const file of plan.files) {
     if (file.kind === 'unsupported') continue;
     const parent = dirname(file.destination);

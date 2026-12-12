@@ -121,7 +121,7 @@ export function Settings({ workbench: w }: { workbench: Workbench }) {
         </section>
       </div>
       <p className="version-line">
-        msg2pdf {w.info?.version ?? '1.0.0'} · {w.info?.platform ?? 'Desktop'}{' '}
+        msg2pdf {w.info?.version ?? '…'} · {w.info?.platform ?? 'Desktop'}{' '}
         <span>Apache License 2.0</span>
       </p>
     </section>

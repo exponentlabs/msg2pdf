@@ -1,3 +1,4 @@
+import './check-host.mjs';
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
 import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -15,7 +16,7 @@ const folder = folders.find(
   (entry) =>
     entry.isDirectory() &&
     (platform === 'darwin'
-      ? entry.name === (process.arch === 'arm64' ? 'mac-arm64' : 'mac')
+      ? entry.name === 'mac-arm64'
       : platform === 'win32'
         ? entry.name === (process.arch === 'arm64' ? 'win-arm64-unpacked' : 'win-unpacked')
         : entry.name === (process.arch === 'arm64' ? 'linux-arm64-unpacked' : 'linux-unpacked')),

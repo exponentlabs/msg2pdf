@@ -7,6 +7,7 @@ import type {
   EmailPreview,
   FileResult,
   GuiRequest,
+  HistoryEntry,
   InputSelection,
   OutputSelection,
 } from '../shared/contracts';
@@ -41,7 +42,7 @@ export function useWorkbench() {
   const [completed, setCompleted] = useState(0);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [summary, setSummary] = useState<BatchSummary | null>(null);
-  const [history, setHistory] = useState<BatchSummary[]>([]);
+  const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState<EmailPreview | null>(null);
   const [previewing, setPreviewing] = useState(false);

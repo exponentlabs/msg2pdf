@@ -46,8 +46,15 @@ export function Workbench({
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, pages - 1);
   const visible = filtered.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
-  const officeCount = w.plan?.files.filter((file) => file.kind === 'office').length ?? 0;
-  const supportedCount = w.plan?.files.filter((file) => file.kind !== 'unsupported').length ?? 0;
+  const { officeCount, supportedCount } = useMemo(() => {
+    let officeCount = 0;
+    let supportedCount = 0;
+    for (const file of w.plan?.files ?? []) {
+      if (file.kind === 'office') officeCount++;
+      if (file.kind !== 'unsupported') supportedCount++;
+    }
+    return { officeCount, supportedCount };
+  }, [w.plan]);
   const needsOffice = officeCount > 0 && !w.info?.office.available;
   const ready =
     w.inputs.length > 0 &&

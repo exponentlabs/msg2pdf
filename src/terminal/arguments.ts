@@ -1,6 +1,7 @@
 import { resolve } from 'node:path';
 import { stripVTControlCharacters } from 'node:util';
 import { Command, CommanderError } from 'commander';
+import { version as packageVersion } from '../../package.json';
 import type { ConversionRequest } from '../shared/contracts';
 import { requestSchema } from '../shared/contracts';
 
@@ -11,7 +12,10 @@ export interface TerminalArguments {
   office?: string;
   report?: string;
 }
-export function parseArguments(argv: string[], version = '1.0.0'): TerminalArguments | number {
+export function parseArguments(
+  argv: string[],
+  version = packageVersion,
+): TerminalArguments | number {
   const command = new Command()
     .name('msg2pdf')
     .description('Convert emails, Office documents and PDFs locally. No files leave your device.')

@@ -9,7 +9,7 @@ Convert Outlook messages, email exports and documents to PDFs on your computer. 
 - Preview messages, convert batches, preserve subfolders and extract attachments.
 - Copy existing PDFs or convert Office documents through an optional LibreOffice installation.
 - Export JSON reports and keep a local record of recent conversions.
-- Build installers for macOS, Windows and Linux.
+- Build installers for macOS (Apple Silicon only), Windows and Linux.
 
 ## Desktop
 

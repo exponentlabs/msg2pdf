@@ -74,3 +74,25 @@ describe('release signing prerequisites', () => {
     expect(() => validateSigningEnvironment('freebsd', {})).toThrow('Unsupported');
   });
 });
+
+describe('macOS packaging', () => {
+  const require = createRequire(import.meta.url);
+  const { Arch } = require('electron-builder');
+  const config = require('../../electron-builder.config.cjs');
+
+  it('targets only Apple Silicon for both installer formats', () => {
+    expect(config.mac.target).toEqual([
+      { target: 'dmg', arch: ['arm64'] },
+      { target: 'zip', arch: ['arm64'] },
+    ]);
+  });
+
+  it('blocks unsupported architecture overrides without blocking Linux x64', async () => {
+    const pack = (arch: number, electronPlatformName = 'darwin') =>
+      config.beforePack({ arch, electronPlatformName });
+    await expect(pack(Arch.arm64)).resolves.toBeUndefined();
+    await expect(pack(Arch.x64)).rejects.toThrow('Apple Silicon');
+    await expect(pack(Arch.universal)).rejects.toThrow('Apple Silicon');
+    await expect(pack(Arch.x64, 'linux')).resolves.toBeUndefined();
+  });
+});

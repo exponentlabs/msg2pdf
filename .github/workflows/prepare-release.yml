@@ -37,7 +37,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-15-intel, windows-2025, ubuntu-24.04]
+        os: [macos-15, windows-2025, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     env:
@@ -59,7 +59,7 @@ jobs:
         run: xvfb-run -a pnpm test:e2e
       - name: Prepare macOS release
         if: runner.os == 'macOS'
-        run: pnpm package:release
+        run: pnpm package:release --from-build
         env:
           CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
@@ -68,7 +68,7 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
       - name: Prepare Windows release
         if: runner.os == 'Windows'
-        run: pnpm package:release
+        run: pnpm package:release --from-build
         env:
           WIN_SIGNING_PROVIDER: ${{ vars.WIN_SIGNING_PROVIDER || 'azure' }}
           AZURE_SIGNING_ENDPOINT: ${{ vars.AZURE_SIGNING_ENDPOINT }}
@@ -82,10 +82,11 @@ jobs:
           WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
       - name: Prepare Linux release
         if: runner.os == 'Linux'
-        run: xvfb-run -a pnpm package:release
+        run: xvfb-run -a pnpm package:release --from-build
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-${{ inputs.version }}-${{ runner.os }}-${{ runner.arch }}
+          compression-level: 0
           path: |
             release/public/*.dmg
             release/public/*.zip

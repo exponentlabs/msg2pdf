@@ -17,9 +17,10 @@ import {
   safeName,
 } from '../../src/core/names';
 import { officeSandbox, supportedOfficeVersion } from '../../src/core/office';
-import { createPlan } from '../../src/core/planner';
+import { createPlan, outputAllocators } from '../../src/core/planner';
 import { runProcess } from '../../src/core/process';
 import { decodeRtfBody } from '../../src/core/rtf';
+import { AppStore } from '../../src/main/store';
 import { optionsSchema } from '../../src/shared/contracts';
 import { originKey } from '../../src/shared/security';
 import { parseArguments, terminalText } from '../../src/terminal/arguments';
@@ -157,6 +158,16 @@ describe('message normalization and HTML isolation', () => {
   });
 });
 describe('discovery and safe output', () => {
+  it('reserves planned names only when attachments can introduce collisions', async () => {
+    const root = await workspace();
+    const input = join(root, 'input');
+    await writeFixtures(input);
+    const output = join(root, 'out');
+    const plan = await createPlan({ inputs: [input], output, options });
+    expect(outputAllocators(plan).size).toBe(0);
+    const names = outputAllocators({ ...plan, options: { ...options, extractAttachments: true } });
+    expect(names.get(output)?.allocate('message.pdf')).toBe('message (2).pdf');
+  });
   it('excludes nested outputs, deduplicates inputs and keeps separate colliding destinations', async () => {
     const root = await workspace();
     const input = join(root, 'input');
@@ -272,6 +283,17 @@ describe('shared conversion engine', () => {
     };
     return { root, plan, services };
   }
+  it('returns compact activity entries while preserving prior file results on disk', async () => {
+    const { root, plan, services } = await setup();
+    const store = new AppStore(root);
+    const summary = await runConversion(plan, services, () => {});
+    await store.record(summary);
+    await store.record({ ...summary, id: 'next' });
+    const { results, issues, ...entry } = summary;
+    expect(await store.history()).toEqual([{ ...entry, id: 'next' }, entry]);
+    const saved = JSON.parse(await readFile(join(root, 'history.json'), 'utf8'));
+    expect(saved[1]).toEqual({ ...entry, results, issues });
+  });
   it('extracts ordinary attachments safely and skips existing PDFs on rerun', async () => {
     const { plan, services } = await setup();
     const summary = await runConversion(plan, services, () => {});

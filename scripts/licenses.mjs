@@ -1,14 +1,12 @@
-import { spawnSync } from 'node:child_process';
+import { exec } from 'node:child_process';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { promisify } from 'node:util';
 
-const result = spawnSync('pnpm', ['licenses', 'list', '--prod', '--json'], {
-  encoding: 'utf8',
-  shell: process.platform === 'win32',
+const { stdout } = await promisify(exec)('pnpm licenses list --prod --json', {
   maxBuffer: 8 * 1024 * 1024,
 });
-if (result.error || result.status !== 0) throw new Error(result.error?.message ?? result.stderr);
-const groups = JSON.parse(result.stdout);
+const groups = JSON.parse(stdout);
 const packages = [
   {
     name: 'Poppins',

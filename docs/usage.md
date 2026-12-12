@@ -1,5 +1,7 @@
 # Usage and requirements
 
+The macOS app requires an Apple Silicon Mac (arm64). Windows and Linux builds are also available.
+
 ## Office conversion
 
 MSG and EML conversion and PDF copying are self-contained. Office conversion requires a separate LibreOffice installation: 26.2.6 or later in the 26.2 branch, or 26.8.1 or later. Settings can detect or locate an installation and open the official installer download page. Downloading and installation remain user actions.
